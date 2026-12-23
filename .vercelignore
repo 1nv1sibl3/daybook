@@ -1,0 +1,10 @@
+.env
+.env.*
+data
+tmp
+node_modules
+dist
+*.zip
+*.db
+*.db-*
+.git

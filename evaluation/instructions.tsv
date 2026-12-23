@@ -1,0 +1,61 @@
+language	intent	entities_or_expected_behavior	instruction
+en	sale	Sugar 5 kg Ramesh Patil paid 100 UPI yesterday	Yesterday Ramesh bought five kilos of sugar at 45 each and sent 100 via UPI.
+en	clarify	Amit Shah or Amit Pawar	Amit paid me five hundred.
+en	correct	prior Sugar qty 3	Actually make that three kilos instead of five.
+en	purchase	Patil Traders Rice 10 kg 52 paid 300	Buy ten kilos of rice from Patil Traders at 52. I paid 300.
+en	expense	Rent 4500 monthly	Remind me monthly and record rent of ₹4,500 today.
+en	chart	weekly sales	Compare this week's sales with last week.
+en	chart	previous query UPI	Now only show UPI payments.
+en	customers	descending balances	Who owes me the most?
+en	collect	Ramesh Patil 150	Log a cash repayment of 150 from Ramesh.
+en	pay	Sai Dairy 50	Record fifty paid to Sai Dairy.
+en	forecast	seven days	What should I order before next week?
+en	reverse	latest eligible entry	That last sale was a duplicate. Undo it.
+en	multi	sale Tea 2 and expense 30	Sold two packets of tea and spent 30 on packaging.
+en	records	expense above 500	Which expenses were over 500 rupees?
+en	clarify	missing product and unit	Add twenty more.
+hi	sale	Rice 2 kg Raju	राजू को दो किलो चावल उधार दिए।
+hi	expense	electricity 1200	आज बिजली के बारह सौ रुपये भरे।
+hi	collect	Ramesh 200	रमेश ने दो सौ रुपये लौटाए।
+hi	customers	overdue	किसकी उधारी की तारीख निकल गई है?
+hi	stock	low	दुकान में क्या खत्म होने वाला है?
+hi	chart	month	इस महीने की बिक्री का ग्राफ दिखाओ।
+hi	purchase	Tea 4 pkt 90	चाय के चार पैकेट नब्बे रुपये प्रति पैकेट खरीदे।
+hi	correct	previous Tea price 95	नहीं, एक पैकेट पचानवे का था।
+hi	clarify	which Amit	अमित को एक किलो चीनी उधार दी।
+hi	records	yesterday cash	कल के नकद लेनदेन दिखाओ।
+hi	summary	profit today	आज कितनी कमाई हुई?
+hi	customer	Seema	सीमा का नया खाता खोलो।
+hi	supplier	Ganesh Foods	गणेश फूड्स को सप्लायर बनाओ।
+hi	reminder	Ramesh tomorrow	कल रमेश को पैसे के लिए फोन करना याद दिलाना।
+hi	cancel	discard pending	रुको, ये एंट्री मत करना।
+mr	sale	Sugar 5 kg Ramesh paid 100	रमेशला पाच किलो साखर दिली. त्याने शंभर रुपये दिले.
+mr	correct	prior Sugar 3 kg	पाच नाही, तीन किलो करा.
+mr	summary	today sales	आज किती विक्री झाली?
+mr	chart	yesterday vs today	कालपेक्षा आज जास्त व्यवसाय झाला का?
+mr	expense	transport 150	भाजी आणायला गाडीचे दीडशे रुपये दिले.
+mr	collect	Raju 250	राजूने अडीचशे रुपये परत केले.
+mr	purchase	Rice 25 kg 55	पाटील ट्रेडर्सकडून पंचवीस किलो तांदूळ किलोला पंचावन्न रुपयांनी घेतला.
+mr	stock	low stock	कोणता माल संपत आला आहे?
+mr	forecast	7 days	पुढील आठवड्यासाठी काय आणावे लागेल?
+mr	clarify	Amit	अमितने आज पैसे दिले.
+mr	records	previous month	मागच्या महिन्यातला सर्व खर्च दाखव.
+mr	reminder	Sunita tomorrow	उद्या सुनीताला फोन करायची आठवण करून दे.
+mr	sale	Milk 3 packets cash	दुधाची तीन पाकिटे रोख विकली.
+mr	products	Sugar profit	सगळी साखर विकली तर किती नफा होईल?
+mr	cancel	discard pending	थांब, ही नोंद नको.
+mixed	sale	Sugar 2 kg UPI	Do kilo sugar UPI pe becha.
+mixed	product	Maggi 20 pkt or adjust existing	Maggi ke 20 packets stock mein daal do.
+mixed	correct	prior Maggi 30	Actually 30 packets kar do.
+mixed	update	Maggi cost 12 selling 15	Cost 12 hai aur selling price 15 rakho.
+mixed	records	Sharma Ji	Sharma ji ka pura hisaab dikhao.
+mixed	expense	packaging 250	Packing pe ढाई सौ lage.
+mixed	collect	Ramesh 500	Ramesh ne five hundred diye udhari ke.
+mixed	clarify	which date and record	Kal wali entry mein 500 ki jagah 550 kar do.
+mixed	chart	UPI this week	Aathavdyat UPI collection cha graph dakhav.
+mixed	suppliers	Patil Traders	Patil Traders la kiti dena baki aahe?
+mixed	prices	Rice	Best rice rate kaunse supplier ka tha?
+mixed	multi	Rice 1 kg and transport 40	Ek kilo rice cash madhe vikla ani tempo la 40 dile.
+mixed	adjust	Milk minus 2	Dudhache 2 packets kharab zale, stock madhun kami kar.
+mixed	invoice	last Ramesh sale	Ramesh ke last sale ka bill dikhao.
+mixed	clarify	no price supplier	Kal supplier se kuch maal liya tha, add karo.
