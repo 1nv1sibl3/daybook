@@ -1,4 +1,4 @@
-import { groqSettings, speech } from "./speech.ts";
+import { speechStatus, speech } from "./speech.ts";
 import express from "express";
 import { z } from "zod";
 import { randomBytes, createHash, scrypt, timingSafeEqual } from "node:crypto";
@@ -13,12 +13,6 @@ import { gzipSync } from "node:zlib";
 const app = express(),
   env = process.env;
 const production = hosted || env.NODE_ENV === "production";
-const invite = env.TEAM_ACCESS_CODE?.trim();
-function setupError() {
-  const missingCode = production && (!invite || invite.length < 16);
-  if (!configured()) return missingCode ? "Setup" : "Blob";
-  return missingCode ? "Teamcode" : undefined;
-}
 const hash = (v: string | Buffer) =>
   createHash("sha256").update(v).digest("hex");
 const langs = z.enum(["en", "hi", "mr"]);
@@ -54,27 +48,31 @@ app.use((_req, res, next) => {
 });
 app.get(["/healthz", "/api/healthz"], async (_req, res) => {
   res.set("Cache-Control", "no-store");
-  const error = setupError();
-  if (error) {
-    res.status(503).json({ ok: false, error });
+  const checks = {
+    storage: hosted ? "blob" : "local",
+    speech: speechStatus(),
+    geminiConfigured: !!env.GEMINI_API_KEY?.trim(),
+    revision: env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7),
+  };
+  if (!configured()) {
+    res.status(503).json({ ok: false, error: "Blob", ...checks });
     return;
   }
   try {
     await database("accounts", "read", (auth) =>
       auth.prepare("SELECT 1 FROM owners LIMIT 1").get(),
     );
-    res.json({ ok: true });
+    res.json({ ok: true, ...checks });
   } catch {
-    res.status(503).json({ ok: false, error: "Storage" });
+    res.status(503).json({ ok: false, error: "Storage", ...checks });
   }
 });
 app.post("/api/:action", express.json({ limit: "4mb" }), async (req, res) => {
   res.set("Cache-Control", "no-store");
 
   try {
-    const error = setupError();
-    if (error) {
-      res.status(503).json({ error });
+    if (!configured()) {
+      res.status(503).json({ error: "Blob" });
       return;
     }
     check(
@@ -88,10 +86,9 @@ app.post("/api/:action", express.json({ limit: "4mb" }), async (req, res) => {
       body = req.body,
       ip = (hosted && req.get("x-real-ip")) || req.ip || "local";
     throttle(ip, 180);
-    const session = hash(
-      req.headers.cookie?.match(/(?:^|; )diary=([^;]+)/)?.[1] || "",
-    );
-    const user = !req.headers.cookie
+    const rawSession = req.headers.cookie?.match(/(?:^|; )diary=([^;]+)/)?.[1];
+    const session = hash(rawSession || "");
+    const user = !rawSession
       ? undefined
       : await database(
           "accounts",
@@ -167,17 +164,6 @@ app.post("/api/:action", express.json({ limit: "4mb" }), async (req, res) => {
       res.json({});
       return;
     }
-    if (invite && (action === "register" || action === "demo")) {
-      throttle(ip + "invite", 20);
-      check(
-        typeof body?.invite === "string" &&
-          timingSafeEqual(
-            Buffer.from(hash(body.invite.trim())),
-            Buffer.from(hash(invite)),
-          ),
-        "Invite",
-      );
-    }
     if (action === "demo" || action === "reset") {
       throttle(ip + "demo", 6);
       if (action === "reset") check(user?.demo && body.confirm === true);
@@ -230,11 +216,12 @@ app.post("/api/:action", express.json({ limit: "4mb" }), async (req, res) => {
       return;
     }
     if (!user && action === "state") {
-      res.json({ guest: true, invite: !!invite, demo: env.ALLOW_DEMO !== "0" });
+      res.json({ guest: true, demo: env.ALLOW_DEMO !== "0" });
       return;
     }
     check(user, "Login");
     if (action === "speech") {
+      throttle(ip + "speech", 24);
       throttle(user.id, 24);
       res.json(await speech(body));
       return;
@@ -258,8 +245,8 @@ app.post("/api/:action", express.json({ limit: "4mb" }), async (req, res) => {
           people: allocate(records, b.people()),
           events: b.events(),
           today: today(),
-          ai: !!env.GEMINI_API_KEY,
-          voice: !!groqSettings(),
+          ai: !!env.GEMINI_API_KEY?.trim(),
+          voice: speechStatus(),
         };
         return data;
       }
@@ -325,16 +312,15 @@ app.post("/api/:action", express.json({ limit: "4mb" }), async (req, res) => {
       : e instanceof z.ZodError
         ? "Invalid"
         : "Provider";
-    const status =
-      safe === "Limit" || safe === "Quota"
-        ? 429
-        : safe === "Storage"
-          ? 503
-          : safe === "Invite" || safe === "Login"
-            ? 403
-            : safe === "Provider"
-              ? 502
-              : 400;
+    const status = ["Limit", "Quota", "Speechquota"].includes(safe)
+      ? 429
+      : safe === "Storage"
+        ? 503
+        : safe === "Login"
+          ? 403
+          : ["Provider", "Speechkey", "Speechservice"].includes(safe)
+            ? 502
+            : 400;
     res.status(status).json({ error: safe });
   }
 });

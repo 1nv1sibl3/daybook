@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState } from "react";
 import { Mic, Square, Volume2, VolumeX, Send } from "lucide-react";
-import { api, encode } from "./api.ts";
+import { api, encode, type Data } from "./api.ts";
 import type { Lang } from "./types.ts";
 let sequence = 0;
 export function silence() {
@@ -25,7 +25,7 @@ export async function speak(text: string, lang: Lang, done: () => void) {
 }
 export default function Voice({
   lang,
-  cloud,
+  voice,
   t,
   send,
   busy,
@@ -34,7 +34,7 @@ export default function Voice({
   canContinue,
 }: {
   lang: Lang;
-  cloud: boolean;
+  voice: Data["voice"];
   t: (k: string) => string;
   send: (s: string) => void;
   busy: boolean;
@@ -42,7 +42,23 @@ export default function Voice({
   reply: string;
   canContinue: boolean;
 }) {
-  const useGroq = cloud && !!window.MediaRecorder?.isTypeSupported("audio/webm");
+  const [browser, setBrowser] = useState(false);
+  const provider = browser ? "browser" : voice.provider;
+  const cloud = provider === "groq" || provider === "xai";
+  const canSwitch =
+    voice.provider !== "browser" &&
+    ("SpeechRecognition" in window || "webkitSpeechRecognition" in window);
+  const mimeType = ["audio/webm", "audio/mp4", "audio/ogg;codecs=opus"].find(
+    (type) => window.MediaRecorder?.isTypeSupported?.(type),
+  );
+  const label =
+    provider === "groq"
+      ? "Groq Whisper"
+      : provider === "xai"
+        ? "xAI Grok"
+        : provider === "invalid"
+          ? t("Speechconfig")
+          : "Web Speech";
   const [status, state] = useState(""),
     [value, set] = useState(""),
     [auto, detect] = useState(false),
@@ -54,6 +70,8 @@ export default function Voice({
   const again = useRef(false);
   again.current = continuous && canContinue;
   async function start() {
+    if (provider === "invalid") return state("Speechconfig");
+    if (cloud && !mimeType) return state("Speechformat");
     silence();
     cleanup.current(true);
     set("");
@@ -65,7 +83,7 @@ export default function Voice({
       closed = false,
       aborted = false;
     const finish = (discard: boolean) => {
-      aborted = discard;
+      aborted = discard || !rec;
       if (closed) return;
       closed = true;
       cancelAnimationFrame(frame);
@@ -75,7 +93,7 @@ export default function Voice({
       }
       stream?.getTracks().forEach((tr) => tr.stop());
       void ctx?.close();
-      if (active.current) state(discard ? "" : useGroq ? "wait" : "");
+      if (active.current) state(aborted ? "" : cloud ? "wait" : "");
     };
     cleanup.current = finish;
     const result = (s: string) => {
@@ -103,8 +121,8 @@ export default function Voice({
       const analyser = ctx.createAnalyser();
       ctx.createMediaStreamSource(stream).connect(analyser);
       const samples = new Uint8Array(analyser.fftSize);
-      if (useGroq) {
-        rec = new MediaRecorder(stream, { mimeType: "audio/webm" });
+      if (cloud) {
+        rec = new MediaRecorder(stream, { mimeType });
         const chunks: Blob[] = [];
         rec.ondataavailable = (e: BlobEvent) => chunks.push(e.data);
         rec.onstop = async () => {
@@ -113,8 +131,14 @@ export default function Voice({
             const audio = await encode(new Blob(chunks));
             const data = await api("speech", { audio, lang, auto });
             result(data.text || "");
-          } catch {
-            result("");
+          } catch (e) {
+            if (!aborted && active.current)
+              state(
+                e instanceof Error &&
+                  /^(Speech\w+|Limit|Login|Api|Storage)$/.test(e.message)
+                  ? e.message
+                  : "Speechservice",
+              );
           }
         };
         rec.start();
@@ -195,7 +219,8 @@ export default function Voice({
     <div className="voice">
       <div className="spread">
         <small>
-          {lang.toUpperCase()} · {useGroq ? "Groq Whisper" : "Web Speech"}
+          {lang.toUpperCase()} · {label}{" "}
+          {cloud && voice.model && <span>· {voice.model}</span>}
         </small>
         <button
           aria-label="Audio"
@@ -209,7 +234,7 @@ export default function Voice({
         </button>
       </div>
       <button
-        disabled={busy || status === "wait"}
+        disabled={busy || status === "wait" || provider === "invalid"}
         aria-label={t(live ? "stop" : "tap")}
         className={"orb " + (live ? "live" : "")}
         onClick={() => (live ? cleanup.current(false) : start())}
@@ -217,6 +242,22 @@ export default function Voice({
         {live ? <Square /> : <Mic />}
       </button>
       <b>{t(busy ? "wait" : status || "tap")}</b>
+      {canSwitch && (
+        <label className="row">
+          <input
+            type="checkbox"
+            checked={browser}
+            disabled={
+              live || busy || status === "wait" || status === "speaking"
+            }
+            onChange={(e) => {
+              setBrowser(e.target.checked);
+              state("");
+            }}
+          />
+          {t("browserSpeech")}
+        </label>
+      )}
       {live && <canvas width="300" height="68" ref={wave} />}
       <form
         className="row"
@@ -237,7 +278,7 @@ export default function Voice({
         <button
           className="primary"
           aria-label={t("send")}
-          disabled={live || busy || !value.trim()}
+          disabled={live || busy || status === "wait" || !value.trim()}
         >
           <Send />
         </button>
@@ -251,7 +292,7 @@ export default function Voice({
           />
           {t("continuous")}
         </label>
-        {useGroq && (
+        {cloud && (
           <label className="row">
             <input
               type="checkbox"

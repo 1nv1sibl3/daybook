@@ -4,11 +4,13 @@
 
 ```mermaid
 flowchart TD
-  A[Keyboard or speech] --> B[Gemini tool loop]
+  A[Keyboard or speech] --> N{Sales to date?}
+  N -->|Yes| G[Read tools]
+  N -->|Other requests| B[Gemini tool loop]
   C[Photo or PDF] --> D[Isolated Gemini extraction]
   D --> E[Editable form]
   F[Manual action] --> E
-  B --> G[Read tools]
+  B --> G
   G --> H[Cards and charts]
   B --> E
   E --> I[Zod and ledger dry run]
@@ -38,31 +40,33 @@ Outstanding balances equal opening dues plus unpaid invoices less repayments and
 
 ## Assistant
 
-The server sends a small window of ten shop events, each clipped to 1,200 characters, and any edited batch to the configured [Gemini Interactions API](https://ai.google.dev/gemini-api/docs/function-calling). Provider is an injectable TypeScript function. The model may request multiple tools across five bounded rounds. The server validates arguments before execution. Responses use a closed set of React components. No SQL, executable markup or private reasoning is accepted from the model.
+For unfiltered sales-to-date questions in English, Hindi or Marathi, the server reads the entire ledger through today in IST. It uses the same signed totals as reports and logs the answer without sending the question to Gemini. Filtered questions stay in the general tool flow.
 
-- **inspect** accepts a view and optional date range, name, method, kind, minimum rupees or entry ID. Views cover records, invoice, customers, suppliers, products, prices, low stock, forecast, summary, chart and expenses. Date comparisons use equal preceding periods. A missing report range defaults to seven days. Record cards cap at 25 rows. Follow-up filters rely on recent context.
+For general questions the server sends a small window of ten shop events, each clipped to 1,200 characters, and any edited batch to the configured [Gemini Interactions API](https://ai.google.dev/gemini-api/docs/function-calling). Provider is an injectable TypeScript function. The model may request multiple tools across five bounded rounds. The server validates arguments before execution. Responses use a closed set of React components. No SQL, executable markup or private reasoning is accepted from the model.
+
+- **inspect** accepts a view and optional date range, name, method, kind, minimum rupees or entry ID. Views cover records, invoice, customers, suppliers, products, prices, low stock, forecast, summary, lifetime, chart and expenses. Date comparisons use equal preceding periods. Summary defaults to seven days. Lifetime totals have no seven-day default or 366-day chart limit. Record cards cap at 25 rows. Follow-up filters rely on recent context.
 - **prepare** accepts an ordered batch of up to 30 drafts. The server computes the amount from line prices and quantities. An explicit total must match. Omitted payment means full settlement. Name a party on credit. Multiple operations belong in a single batch. New calls replace the pending proposal.
 - **cancel** drops the active proposal in the UI. No model tool confirms a write. The owner must press Confirm & save. Voice can revise fields before that point.
 
-Browser recognition can show interim transcripts. If configured with a Groq key, browsers that support WebM send a short recording to [Groq Whisper](https://console.groq.com/docs/speech-to-text) when the user stops recording. The server accepts only `whisper-large-v3-turbo` and `whisper-large-v3`. Automatic language detection omits the language hint. Playback uses the browser's speech synthesizer. Marathi voice availability varies by device. Browser speech services may process audio remotely.
+The assistant displays the active provider and model. With a Groq key, it sends WebM, MP4 or Ogg to [Groq Whisper](https://console.groq.com/docs/speech-to-text). With an xAI key only, it uses [Grok transcription](https://docs.x.ai/developers/model-capabilities/audio/speech-to-text). Automatic detection omits the language hint. Grok also omits it for Marathi. Recordings stop on silence, manual stop or after 25 seconds. The server checks the file header and accepts less than 3 MB. Recordings are not stored by Daybook. Browser speech services may process audio remotely. Browser synthesis handles playback.
 
 Gemini extraction receives no tools or history. It accepts JPG, PNG and PDF under 3 MB after signature and size checks. The browser re-encodes most photos, so duplicate detection is exact for submitted bytes, not perceptual. A supplier invoice number provides an additional check. Unclear scans can require manual entry.
 
 ## HTTP API
 
-All operations use POST /api/{action}, JSON, the x-diary header set to 1 and same-origin session cookies. Draft fields are specified in server/book.ts and src/types.ts. Errors use a localized key and optional detail. The browser should retain the form until confirmation succeeds.
+GET /api/healthz checks storage reads and reports provider configuration and the short commit SHA when available. Other operations use POST /api/{action}, JSON, the x-diary header set to 1 and same-origin session cookies. Draft fields are specified in server/book.ts and src/types.ts. Errors use a localized key and optional detail. The browser should retain the form until confirmation succeeds.
 
 | Action | Body | Result |
 |---|---|---|
-| register | login, password, owner, shop, type, invite when gated | New shop cookie |
+| register | login, password, owner, shop, type | New shop cookie |
 | login / logout | Login credentials or empty object | Session created or cleared |
-| demo / reset | Invite for gated demo or confirm true for reset | Fresh isolated demo session |
+| demo / reset | Empty object for demo or confirm true for reset | Fresh isolated demo session |
 | state | Empty object | Guest or shop snapshot |
 | preview | drafts and optional document digest | Token, validated drafts and changes |
 | confirm | token | Changes or empty retry result |
 | ask | text, lang, pending and optional document digest | Reply, cards, proposal or editable fields |
 | scan | type and base64 file | Extracted fields, uncertainty and digest |
-| speech | lang, auto and base64 WebM audio | Transcript and language |
+| speech | lang, auto and base64 WebM, MP4 or Ogg audio | Transcript and language |
 
 Example preview request in rupees and natural units
 
@@ -70,4 +74,4 @@ Example preview request in rupees and natural units
 {"drafts":[{"kind":"sale","party":"Ramesh Patil","method":"UPI","paid":100,"items":[{"product":"Sugar","qty":5,"price":45}]}]}
 ```
 
-Session cookies are HTTP-only and SameSite strict. The server checks origin against host and limits sign-in and provider requests in process. In production, a team code is required to register a new account or start a demo. Ordinary sign-in continues to use each owner’s password. SQLite records provider call timestamps for shared minute and daily protection. Gemini quota timestamps are shared within a storage namespace. Sign-in and speech throttles are per server instance. SQLite files are unencrypted by the application. Use host access controls and disk encryption. Plan retention for old demos, prompts and expired previews before real use. Treat remote free-tier data use, transcription errors and prompt injection as unresolved operational risks.
+Session cookies are HTTP-only and SameSite strict. The server checks origin against host and limits sign-in and provider requests in process. Registration is open. New demos and resets can be disabled with ALLOW_DEMO=0. Each existing owner signs in with a password. SQLite records provider call timestamps for shared minute and daily protection. Gemini quota timestamps are shared within a storage namespace. Sign-in and speech throttles are per server instance. SQLite files are unencrypted by the application. Use host access controls and disk encryption. Plan retention for old demos, prompts and expired previews before real use. Treat remote free-tier data use, transcription errors and prompt injection as unresolved operational risks.

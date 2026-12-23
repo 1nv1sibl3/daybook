@@ -1,6 +1,6 @@
 # Five-minute demonstration
 
-Introduce Daybook as our Semester 1 mini-project prototype for a fictional Pune grocery shop. Open the local app or the private Vercel deployment in Chrome, enter the team code if prompted, select Demo shop and use Settings → Reset demo before presenting. Check microphone permission and configured keys in advance. Use synthetic information only. If Gemini is unavailable, show manual operations and identify the untested voice and chat steps clearly.
+Introduce Daybook as our Semester 1 mini-project prototype for a fictional Pune grocery shop. Open the local app or the private Vercel deployment in Chrome, select Demo shop and use Settings → Reset demo before presenting. Check microphone permission and configured keys in advance. Use synthetic information only. Ask “What were our sales till date?” and compare the answer with the posted ledger. This question works without Gemini. If other AI actions are unavailable, show manual entry.
 
 | Time | Action and evidence |
 |---|---|

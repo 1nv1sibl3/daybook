@@ -6,7 +6,6 @@ import { randomUUID } from "node:crypto";
 import { parseEnv } from "node:util";
 mkdirSync("tmp", { recursive: true });
 const env = process.env;
-const invite = randomUUID();
 const local = (() => {
   try {
     return parseEnv(readFileSync(".env", "utf8"));
@@ -37,7 +36,7 @@ Object.assign(env, {
   NODE_ENV: "production",
   VERCEL: "0",
   DAYBOOK_STORAGE: "local",
-  TEAM_ACCESS_CODE: invite,
+  TEAM_ACCESS_CODE: randomUUID(), // Old deployment variables must be harmless.
   ALLOW_DEMO: "1",
   DATA_DIR: mkdtempSync("tmp/staging-"),
   HOST: "127.0.0.1",
@@ -85,8 +84,17 @@ try {
       /frame-ancestors 'none'/,
     );
   }
-  assert.equal((await call("demo")).status, 403);
-  assert.equal((await call("register", { invite: "wrong" })).status, 403);
+  const demo = await call("demo");
+  assert.equal(demo.status, 200);
+  const sample = demo.cookie.split(";")[0];
+  const answer = await call(
+    "ask",
+    { text: "what were our sales till date", lang: "en" },
+    sample,
+  );
+  assert.equal(answer.status, 200);
+  assert.ok(answer.data.cards[0].totals.sales > 0);
+  assert.match(answer.data.reply, /₹/);
   assert.equal(
     (await call("state", {}, "", "https://different.invalid")).status,
     403,
@@ -100,7 +108,6 @@ try {
     type: "Retail",
     login: randomUUID(),
     password: randomUUID(),
-    invite,
   };
   const reg = await call("register", owner);
   assert.equal(reg.status, 200);
@@ -135,7 +142,7 @@ try {
   assert.equal(state.headers.get("cache-control"), "no-store");
   assert.equal(state.data.records.length, 1);
   console.log(
-    "Production headers, health, invite, body limits, session isolation, concurrent confirmation and re-login passed",
+    "Production headers, health, open registration, sales to date, body limits, session isolation, concurrent confirmation and re-login passed",
   );
   if (env.BROWSER_CHECK === "1") {
     await import("./browser.mjs");

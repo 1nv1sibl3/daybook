@@ -1,7 +1,5 @@
 import type { Lang } from "./types.ts";
 const strings = `
-invite|Team code for new accounts and demos|नए खाते और डेमो के लिए टीम कोड|नवीन खाते आणि डेमोसाठी टीम कोड
-Invite|Check your team code|टीम कोड जाँचें|टीम कोड तपासा
 myShop|My shop|मेरी दुकान|माझे दुकान
 ocr|Gemini reads photos and PDFs. Review the extracted details before saving.|Gemini फोटो और PDF पढ़ता है। सहेजने से पहले जानकारी जाँचें।|Gemini फोटो आणि PDF वाचते. जतन करण्यापूर्वी तपशील तपासा.
 Quota|Gemini’s request limit was reached. Try later or enter manually.|Gemini की सीमा पूरी हुई। बाद में कोशिश करें या खुद दर्ज करें।|Gemini ची मर्यादा संपली. नंतर प्रयत्न करा किंवा स्वतः नोंद करा.
@@ -129,13 +127,20 @@ camera|Take photo|फोटो लें|फोटो काढा
 check|Check extracted details|जानकारी जाँचें|माहिती तपासा
 monthly|Remind monthly|हर माह याद दिलाएँ|दरमहा आठवण
 copy|Copy reminder|संदेश कॉपी करें|संदेश कॉपी करा
-AI|Set GEMINI_API_KEY on the server for AI chat and bill scanning. Manual entries still work.|AI और स्कैन के लिए सर्वर पर GEMINI_API_KEY जोड़ें। हाथ से एंट्री कर सकते हैं।|AI व स्कॅनसाठी सर्व्हरवर GEMINI_API_KEY जोडा. स्वतः नोंद करता येते.
+AI|Sales to date works here. Other AI questions and bill scanning need GEMINI_API_KEY on the server.|आज तक की बिक्री यहाँ देख सकते हैं। अन्य AI सवालों और स्कैन के लिए सर्वर पर GEMINI_API_KEY जोड़ें।|आजपर्यंतची विक्री येथे पाहू शकता. इतर AI प्रश्न आणि स्कॅनसाठी सर्व्हरवर GEMINI_API_KEY जोडा.
+toDate|What were our sales till date?|आज तक कुल बिक्री कितनी हुई?|आजपर्यंत एकूण विक्री किती झाली?
+Api|The server did not return JSON. Check /api/healthz.|सर्वर से सही जवाब नहीं मिला। /api/healthz जाँचें।|सर्व्हरकडून योग्य उत्तर आले नाही. /api/healthz तपासा.
+Speechconfig|Check the speech key and model on the server.|सर्वर पर आवाज़ की कुंजी और मॉडल जाँचें।|सर्व्हरवरील आवाजाची की आणि मॉडेल तपासा.
+Speechformat|This browser cannot record supported audio. Try a different browser.|दूसरे ब्राउज़र से रिकॉर्ड करें।|दुसरा ब्राउझर वापरून रेकॉर्ड करा.
+Speechfile|Try recording a shorter clip.|छोटी रिकॉर्डिंग करें।|छोटी क्लिप रेकॉर्ड करा.
+Speechkey|Speech access denied. Check the provider key and permissions.|आवाज़ सेवा की कुंजी और अनुमति जाँचें।|आवाज सेवेची की आणि परवानगी तपासा.
+browserSpeech|Use browser speech recognition|ब्राउज़र की आवाज़ पहचान का उपयोग करें|ब्राउझरची आवाज ओळख सेवा वापरा
+Speechquota|Speech quota or credit limit reached. Try browser speech or type.|आवाज़ सेवा की सीमा पूरी हुई।|आवाज सेवेची मर्यादा संपली.
+Speechservice|Transcription failed. Retry or type your question.|आवाज़ से लिखने में समस्या आई। फिर कोशिश करें या टाइप करें।|आवाजाचे रूपांतर झाले नाही. पुन्हा प्रयत्न करा किंवा टाइप करा.
 Voice|Speech unavailable. Check microphone access or type instead.|माइक जाँचें या टाइप करें।|माइक तपासा किंवा टाइप करा.
 Provider|Service unavailable. Try again or enter manually.|सेवा उपलब्ध नहीं। हाथ से दर्ज करें।|सेवा उपलब्ध नाही. स्वतः नोंद करा.
 Storage|Shop data is unavailable. Check the storage connection.|दुकान का डेटा उपलब्ध नहीं है।|दुकानची माहिती उपलब्ध नाही.
-Setup|Connect private Vercel Blob and set TEAM_ACCESS_CODE (16+ characters), then redeploy.|निजी Vercel Blob जोड़ें और TEAM_ACCESS_CODE (16+ अक्षर) सेट करके फिर डिप्लॉय करें।|खाजगी Vercel Blob जोडा आणि TEAM_ACCESS_CODE (16+ अक्षरे) सेट करून पुन्हा डिप्लॉय करा.
 Blob|Connect a private Vercel Blob store to this environment, then redeploy.|इस एनवायरनमेंट में निजी Vercel Blob जोड़कर फिर डिप्लॉय करें।|या वातावरणात खाजगी Vercel Blob जोडून पुन्हा डिप्लॉय करा.
-Teamcode|Set TEAM_ACCESS_CODE to at least 16 characters and redeploy.|TEAM_ACCESS_CODE कम से कम 16 अक्षरों का रखें और फिर डिप्लॉय करें।|TEAM_ACCESS_CODE किमान 16 अक्षरांचा ठेवा आणि पुन्हा डिप्लॉय करा.
 Offline|Connection lost. Your changes are unsaved.|कनेक्शन नहीं। बदलाव सहेजे नहीं गए।|जोडणी तुटली. बदल जतन झाले नाहीत.
 Invalid|Check all required fields and numbers.|जानकारी और अंक जाँचें।|माहिती आणि आकडे तपासा.
 Name|Enter a name|नाम भरें|नाव भरा
@@ -164,7 +169,7 @@ Quantity|Enter quantity|मात्रा भरें|प्रमाण ल�
 compare|Compare this week’s sales with last week|इस और पिछले हफ्ते की बिक्री की तुलना करो|या आणि मागील आठवड्याची विक्री तुलना करा
 who|Who owes me the most?|सबसे ज्यादा बकाया किसका है?|सर्वात जास्त बाकी कोणाकडे आहे?
 what|What should I restock?|कौन सा सामान खरीदूँ?|कोणता माल खरेदी करू?
-privacy|AI requests share relevant records or files with Gemini. Speech may use Groq or your browser’s speech service.|AI संबंधित रिकॉर्ड या फाइल Gemini को भेजता है। आवाज़ Groq या ब्राउज़र को भेजी जा सकती है।|AI संबंधित नोंदी किंवा फाइल Gemini कडे पाठवतो. आवाज Groq किंवा ब्राउझरकडे जाऊ शकतो.
+privacy|AI requests share relevant records or files with Gemini. Speech may use Groq, xAI or your browser’s speech service.|AI संबंधित रिकॉर्ड या फाइल Gemini को भेजता है। आवाज़ Groq, xAI या ब्राउज़र को भेजी जा सकती है।|AI संबंधित नोंदी किंवा फाइल Gemini कडे पाठवतो. आवाज Groq, xAI किंवा ब्राउझरकडे जाऊ शकतो.
 `
   .trim()
   .split("\n")

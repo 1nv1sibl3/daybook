@@ -20,12 +20,12 @@ The owner starts at today's summary, chooses speech, typing, scanning or a manua
 | Foundation | Strict TypeScript, React/Vite and Express, per-shop SQLite, authentication, responsive English, Hindi and Marathi screens. |
 | Business | Reviewed sale, purchase, expense, stock, customer, supplier, return, reversal and repayment flows. Prices use integer paise, quantities use thousandths. |
 | Assistant | Gemini provider, restricted query and batch tools, explicit cancellation and confirmation, event memory and BFS illustration. Scripted provider tests passed. |
-| Speech | Explicit activation, level display, browser recognition and playback, optional Groq transcription. Physical device and live speech tests pending. |
+| Speech | Explicit activation, level display, browser recognition and playback, Groq Whisper and xAI transcription. A synthetic English clip reached Groq Whisper successfully. Physical device tests are pending. |
 | Scanning | Gemini image extraction verified on a synthetic supplier bill. The local OCR runtime was removed. |
 | Analytics | Daily charts, comparisons, standard-cost estimates, payment allocation, low stock and forecast with holdout evaluation. |
 | Demonstration | Faculty view, 60 labeled prompts, sample images, demo script, viva notes, proposed team roles and setup instructions. |
 
-The final local build, type checks, lint and 19 automated tests passed. Chrome browser checks exercised desktop and mobile layouts. The deliberate duplicate scan returns HTTP 400 and a localized warning. The Vite client build emits non-fatal module directive warnings for Lucide icons. No paid resource was provisioned.
+The final local build, type checks, lint and 22 automated tests passed. Chrome browser checks exercised desktop and mobile layouts. The deliberate duplicate scan returns HTTP 400 and a localized warning. The Vite client build emits non-fatal module directive warnings for Lucide icons. No paid resource was provisioned.
 
 ## Remaining limits
 
@@ -38,7 +38,7 @@ The final local build, type checks, lint and 19 automated tests passed. Chrome b
 ## Team release check
 
 - Fresh dependency installation succeeded. npm audit reported zero known vulnerabilities at check time.
-- Chrome on a production-mode loopback server passed the invitation, registration, sign-in, demo reset, manual sale, repayment, report, inventory and correction flows. Layout checks covered 360, 390, 430, 768, 1024, 1366, 1440 and 1920 pixels.
+- Chrome on a production-mode loopback server passed open registration, sign-in, demo reset, manual sale, repayment, report, inventory and correction flows. Layout checks covered 360, 390, 430, 768, 1024, 1366, 1440 and 1920 pixels.
 - Gemini 3.5 Flash-Lite extracted a three-line supplier bill. A duplicate was blocked. A Marathi text sale matched the existing customer and item. An English follow-up replaced 5 kg with 3 kg at ₹45 each, preserving the ₹100 UPI payment. The saved ₹35 due survived reload. This is one live case, not an accuracy estimate.
-- The isolated API test verified restricted enrollment, headers, health response, invalid bodies, upload limits, separate account sessions, logout and five concurrent confirmations with one posting. The browser distribution passed the configured-secret scan.
-- No real host has been deployed. Private Blob persistence was tested with a simulated store. Vercel deployment, storage across redeploys, microphone permission and voice quality remain to be checked. Follow [the deployment checklist](docs/DEPLOYMENT.md).
+- The isolated API test verified open enrollment, headers, health response, invalid bodies, upload limits, separate account sessions, logout and five concurrent confirmations with one posting. The browser distribution passed the configured-secret scan.
+- The existing Vercel deployment returned HTTP 200 on the homepage, faculty page, health routes and guest API. Automated storage tests used a simulated store. Recheck the new revision, live writes, persistence across redeploys and physical microphones after release. Follow [the deployment checklist](docs/DEPLOYMENT.md).

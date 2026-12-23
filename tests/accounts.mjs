@@ -12,13 +12,6 @@ try {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   const click = async (name) => {
-    if (
-      process.env.TEAM_ACCESS_CODE &&
-      ["Create shop", "Demo shop"].includes(name)
-    )
-      await page
-        .locator("input[name=invite]")
-        .fill(process.env.TEAM_ACCESS_CODE);
     await page.getByRole("button", { name, exact: true }).first().click();
   };
   const dialog = page.locator("dialog");

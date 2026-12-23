@@ -15,6 +15,7 @@
     "migrate": "tsx server/migrate.ts",
     "evaluate": "tsx evaluation/forecast.ts",
     "check:prod": "npm run lint && npm test && npm run build && node --import tsx tests/production.mjs",
+    "check:vercel": "node scripts/check-vercel.mjs",
     "browser": "node tests/browser.mjs"
   },
   "keywords": [],

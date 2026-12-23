@@ -18,8 +18,7 @@ try {
     page.getByRole("button", { name: s, exact: true }).first();
   await page.goto(process.env.URL || "http://127.0.0.1:4173/");
   await button("Demo shop").waitFor();
-  if (process.env.TEAM_ACCESS_CODE)
-    await page.locator("input[name=invite]").fill(process.env.TEAM_ACCESS_CODE);
+  assert.equal(await page.locator("input[name=invite]").count(), 0);
   await page.screenshot({ path: "tmp/gate.png", animations: "disabled" });
   await button("Demo shop").click();
   await button("New sale").waitFor();
@@ -94,8 +93,10 @@ try {
   await button("Cancel").click();
   await button("Assistant").click();
   await dialog.locator(".orb").waitFor();
+  await dialog.locator('button[aria-label="Audio"]').click();
+  await button("What were our sales till date?").click();
+  await dialog.getByText(/Total sales through .*₹/).waitFor();
   if (process.env.LIVE_GEMINI === "1") {
-    await dialog.locator('button[aria-label="Audio"]').click();
     const turn = async (text, total, due) => {
       const response = page.waitForResponse(
         (r) => r.url().endsWith("/api/ask"),

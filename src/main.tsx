@@ -120,8 +120,6 @@ function App() {
     [modal, open] = useState(""),
     [err, error] = useState(""),
     [busy, working] = useState(false);
-  const [needsInvite, requireInvite] = useState(false),
-    [invite, setInvite] = useState("");
   const [offline, disconnect] = useState(!navigator.onLine);
   const [drafts, edit] = useState<Draft[]>([]),
     [preview, review] = useState<Preview>(),
@@ -142,7 +140,6 @@ function App() {
     const state = await api("state");
     if (state.guest) {
       allow(state.demo);
-      requireInvite(state.invite);
       login(true);
       hydrate(undefined);
     } else {
@@ -218,10 +215,7 @@ function App() {
   );
   function session(action: string, body?: any) {
     void run(async () => {
-      await api(
-        action,
-        action === "register" || action === "demo" ? { ...body, invite } : body,
-      );
+      await api(action, body);
       location.href = "/";
     });
   }
@@ -244,18 +238,6 @@ function App() {
           <div className="gateArt">
             <Store />
           </div>
-          {guest && needsInvite && (signup || allowDemo) && (
-            <label>
-              {t("invite")}
-              <input
-                type="password"
-                name="invite"
-                autoComplete="off"
-                value={invite}
-                onChange={(e) => setInvite(e.target.value)}
-              />
-            </label>
-          )}
           {guest && (
             <>
               <h2>{t(signup ? "register" : "login")}</h2>
@@ -1505,7 +1487,7 @@ function App() {
               <Voice
                 lang={lang}
                 t={t}
-                cloud={data.voice}
+                voice={data.voice}
                 initial={initial}
                 busy={busy}
                 send={ask}
@@ -1529,18 +1511,19 @@ function App() {
               </button>
             )}
             {!preview &&
-              data.ai &&
-              ["compare", "who", "what"].map((k) => (
-                <button
-                  key={k}
-                  disabled={busy}
-                  className="suggestion"
-                  onClick={() => ask(t(k))}
-                >
-                  {t(k)}
-                  <ArrowUpRight />
-                </button>
-              ))}
+              (data.ai ? ["toDate", "compare", "who", "what"] : ["toDate"]).map(
+                (k) => (
+                  <button
+                    key={k}
+                    disabled={busy}
+                    className="suggestion"
+                    onClick={() => ask(t(k))}
+                  >
+                    {t(k)}
+                    <ArrowUpRight />
+                  </button>
+                ),
+              )}
             {!data.ai && (
               <button className="primary" onClick={() => open("new")}>
                 {t("new")}

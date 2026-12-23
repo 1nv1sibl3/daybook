@@ -3,7 +3,7 @@ import type { forecast, allocate } from "./analysis.ts";
 export type Data = {
   user: { owner: string; shop: string; type: string; demo: number };
   ai: boolean;
-  voice: boolean;
+  voice: { provider: "browser" | "invalid" | "groq" | "xai"; model?: string };
   today: string;
   records: Entry[];
   products: ReturnType<typeof forecast>;
@@ -17,7 +17,11 @@ export async function api(action: string, body: unknown = {}) {
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(95000),
   });
-  const data = await r.json();
+  if (r.status === 413)
+    throw Error(action === "speech" ? "Speechfile" : "File");
+  const data = await r.json().catch(() => {
+    throw Error("Api");
+  });
   if (!r.ok) throw Error(data.error);
   return data;
 }

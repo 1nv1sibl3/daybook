@@ -141,3 +141,46 @@ test("quantity precision and paid sale refund", () => {
   assert.equal(b.products()[0].stock, 1000);
   assert.throws(() => b.preview([{ kind: "reverse", ref: sale.entry.id }]));
 });
+
+test("sales till date includes older credit sales and subtracts refunds and reversals without Gemini", async () => {
+  const b = new Book(open(":memory:"));
+  const never: Provider = async () => assert.fail("Unexpected model request");
+  const askTotal = (text: string, lang: "en" | "hi" | "mr" = "en") =>
+    ask(b, text, lang, [], never);
+  assert.match((await askTotal("Sales to date?")).reply, /₹0/);
+  b.post({ kind: "product", name: "Rice", price: 50, stock: 20 });
+  b.post({ kind: "customer", name: "Raj" });
+  const items = [{ product: "Rice", qty: 1 }];
+  b.post({ kind: "sale", date: "2020-01-01", party: "Raj", paid: 20, items });
+  b.post({ kind: "sale", items });
+  const refunded = b.post({ kind: "sale", items });
+  b.post({ kind: "return", ref: refunded.entry.id });
+  const reversed = b.post({ kind: "sale", items });
+  b.post({ kind: "reverse", ref: reversed.entry.id });
+  b.post({ kind: "expense", amount: 300, category: "Rent" });
+  const version = b.version();
+  for (const [text, lang] of [
+    ["what were our sales till date", "en"],
+    ["What are my total sales so far?", "en"],
+    ["आज तक कुल बिक्री कितनी हुई?", "hi"],
+    ["आजपर्यंत एकूण विक्री किती झाली?", "mr"],
+  ] as const) {
+    const answer = await askTotal(text, lang);
+    assert.match(answer.reply, /₹100/);
+    assert.equal(answer.cards[0].totals?.sales, 10000);
+    assert.equal(answer.cards[0].totals?.received, 7000);
+    assert.equal(answer.preview, undefined);
+  }
+  assert.equal(b.version(), version);
+  for (const text of [
+    "What were our sales till date for Rice?",
+    "Sales this month to date",
+    "What were our sales today?",
+  ]) {
+    assert.equal(
+      (await ask(b, text, "en", [], async () => output("filtered"))).reply,
+      "filtered",
+    );
+  }
+  b.db.close();
+});

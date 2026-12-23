@@ -8,7 +8,7 @@ test("hosted startup requires storage and accepts Blob OIDC or a read-write toke
   process.env.VERCEL = "1";
   delete process.env.BLOB_STORE_ID;
   delete process.env.BLOB_READ_WRITE_TOKEN;
-  process.env.TEAM_ACCESS_CODE = crypto.randomUUID();
+  delete process.env.TEAM_ACCESS_CODE;
   const { default: app } = await import("../api/[action].ts");
   const server = app.listen(0, "127.0.0.1");
   try {
@@ -24,12 +24,12 @@ test("hosted startup requires storage and accepts Blob OIDC or a read-write toke
       });
     const health = await fetch(url + "healthz");
     assert.equal(health.status, 503);
-    assert.deepEqual(await health.json(), { ok: false, error: "Blob" });
+    assert.equal((await health.json()).error, "Blob");
     assert.deepEqual(await (await state()).json(), { error: "Blob" });
     process.env.BLOB_STORE_ID = "store_example";
     const guest = await state();
     assert.equal(guest.status, 200);
-    assert.equal((await guest.json()).invite, true);
+    assert.equal((await guest.json()).invite, undefined);
     delete process.env.BLOB_STORE_ID;
     process.env.BLOB_READ_WRITE_TOKEN = "placeholder";
     assert.equal((await state()).status, 200);
