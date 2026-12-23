@@ -14,8 +14,11 @@ const app = express(),
   env = process.env;
 const production = hosted || env.NODE_ENV === "production";
 const invite = env.TEAM_ACCESS_CODE?.trim();
-const ready = () =>
-  configured() && (!production || (!!invite && invite.length >= 16));
+function setupError() {
+  const missingCode = production && (!invite || invite.length < 16);
+  if (!configured()) return missingCode ? "Setup" : "Blob";
+  return missingCode ? "Teamcode" : undefined;
+}
 const hash = (v: string | Buffer) =>
   createHash("sha256").update(v).digest("hex");
 const langs = z.enum(["en", "hi", "mr"]);
@@ -50,21 +53,30 @@ app.use((_req, res, next) => {
   next();
 });
 app.get(["/healthz", "/api/healthz"], async (_req, res) => {
+  res.set("Cache-Control", "no-store");
+  const error = setupError();
+  if (error) {
+    res.status(503).json({ ok: false, error });
+    return;
+  }
   try {
-    check(ready(), "Setup");
     await database("accounts", "read", (auth) =>
       auth.prepare("SELECT 1 FROM owners LIMIT 1").get(),
     );
-    res.set("Cache-Control", "no-store").json({ ok: true });
+    res.json({ ok: true });
   } catch {
-    res.status(503).json({ ok: false });
+    res.status(503).json({ ok: false, error: "Storage" });
   }
 });
 app.post("/api/:action", express.json({ limit: "4mb" }), async (req, res) => {
   res.set("Cache-Control", "no-store");
 
   try {
-    check(ready(), "Setup");
+    const error = setupError();
+    if (error) {
+      res.status(503).json({ error });
+      return;
+    }
     check(
       req.is("application/json") &&
         req.get("x-diary") === "1" &&
@@ -316,7 +328,7 @@ app.post("/api/:action", express.json({ limit: "4mb" }), async (req, res) => {
     const status =
       safe === "Limit" || safe === "Quota"
         ? 429
-        : safe === "Setup" || safe === "Storage"
+        : safe === "Storage"
           ? 503
           : safe === "Invite" || safe === "Login"
             ? 403

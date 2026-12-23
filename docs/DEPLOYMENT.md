@@ -4,8 +4,8 @@ This is a private classroom prototype. Use fictional shops and sample bills only
 
 ## Import and configure
 
-1. Import the private GitHub repository `1nv1sibl3/daybook` into Vercel. Use the repository root, Vite, Node.js 24.x, `npm ci`, `npm run build` and output directory `dist`. The repository includes an API function and routing in `vercel.json`. No start command is needed.
-2. In Storage, create a [private Vercel Blob store](https://vercel.com/docs/vercel-blob) and connect it to the project. Verify that `BLOB_READ_WRITE_TOKEN` is available in the environments you plan to use. Keep automatic Vercel system variables enabled.
+1. Import the GitHub repository `1nv1sibl3/daybook` into Vercel. Use the repository root, Vite, Node.js 24.x, `npm ci`, `npm run build` and output directory `dist`. The repository includes an API function and routing in `vercel.json`. No start command is needed.
+2. In Storage, create a [private Vercel Blob store](https://vercel.com/docs/vercel-blob) and connect it to the project. Verify that `BLOB_STORE_ID` is available in the environments you plan to use. Keep automatic Vercel system variables enabled.
 3. In Project Settings → Environment Variables, add the values below. Never put secrets in `VITE_` variables, source files or screenshots. Rotate any keys previously shared in chat before hosting.
 4. Redeploy after connecting storage and setting variables. Open `/api/healthz` on the deployment. Expect HTTP 200 and `{"ok":true}`. HTTP 503 indicates missing configuration or a storage read failure. An initial deployment before configuration can show 503.
 
@@ -13,7 +13,7 @@ This is a private classroom prototype. Use fictional shops and sample bills only
 |---|---|
 | `TEAM_ACCESS_CODE` | Required. Generate a random code of at least 16 characters and share it privately with classmates. |
 | `DAYBOOK_STORAGE` | Set to `blob` on Vercel. The app also detects `VERCEL=1`. |
-| `BLOB_READ_WRITE_TOKEN` | Added by the connected private store. Keep it server-side. |
+| `BLOB_STORE_ID` | Vercel adds this when you link a private store. The [Blob SDK](https://vercel.com/docs/vercel-blob/using-blob-sdk) handles authentication automatically. A server-side `BLOB_READ_WRITE_TOKEN` is also supported. |
 | `ALLOW_DEMO` | Use `1` for the sample shop. Use `0` to prevent new demos and resets. |
 | `GEMINI_API_KEY` | Optional for chat and bill scanning. Use an unbilled project. |
 | `GEMINI_MODEL` | Defaults to `gemini-3.5-flash-lite`. |
@@ -21,6 +21,15 @@ This is a private classroom prototype. Use fictional shops and sample bills only
 | `STT_MODEL` | Defaults to `whisper-large-v3-turbo`. The other option is `whisper-large-v3`. |
 
 The team code gates new accounts and demos. Changing it leaves existing accounts and sessions active. Keep the URL within the team. The faculty view is at `/faculty` after sign-in.
+
+## If the health endpoint returns 503
+
+- `Blob` means the deployment has no Blob connection settings. Open the project's Storage tab, connect a private store to the correct environment and leave the variable prefix at its default.
+- `Teamcode` means `TEAM_ACCESS_CODE` is missing or shorter than 16 characters after trimming.
+- `Setup` means both settings are missing or invalid.
+- `Storage` means a storage read failed. Check access to the connected private store and review the function logs.
+
+Redeploy after updating environment variables. No health response includes secret values.
 
 ## What persists
 

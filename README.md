@@ -15,7 +15,7 @@ Open [Daybook](http://127.0.0.1:4173) and choose **Demo shop**. Try a sale of 5 
 
 ## Optional AI features
 
-Copy `.env.example` to `.env` if you do not have one yet. Restart after changing settings. Keep keys private and use unbilled accounts with synthetic data. Manual sales, inventory, reports and forecasts work without API keys.
+Copy `.env.example` to `.env` if you do not have one yet. Restart after changing settings. Keep keys and team codes private and use unbilled accounts with synthetic data. Manual sales, inventory, reports and forecasts work without API keys.
 
 - **Chat and scanning** use `GEMINI_API_KEY` from [Google AI Studio](https://aistudio.google.com/api-keys). Check the project’s [quota](https://ai.google.dev/gemini-api/docs/rate-limits) and billing status. One question can trigger multiple model requests. Try Scan bill with the [sample invoice](samples/supplier-bill.png) or [expense receipt](samples/expense-receipt.png). Always check the extracted amounts.
 - **Speech** uses browser recognition and playback by default. Microphone access requires localhost or HTTPS. For [Groq Whisper](https://console.groq.com/docs/speech-to-text), set `GROQ_API_KEY` from [Groq Console](https://console.groq.com/keys). The default is `whisper-large-v3-turbo`. Set `STT_MODEL=whisper-large-v3` for the accuracy-focused model. Both have [free-plan limits](https://console.groq.com/docs/rate-limits). Device support and language coverage vary.

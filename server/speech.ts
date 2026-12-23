@@ -4,7 +4,7 @@ import { check } from "./book.ts";
 export function groqSettings(env: NodeJS.ProcessEnv = process.env) {
   const key = env.GROQ_API_KEY?.trim();
   const model = env.STT_MODEL?.trim() || "whisper-large-v3-turbo";
-  if (!key?.startsWith("gsk_") || key.length === 4) return;
+  if (!key) return;
   if (model !== "whisper-large-v3-turbo" && model !== "whisper-large-v3")
     return;
   return { key, model };

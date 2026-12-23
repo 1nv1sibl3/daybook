@@ -84,7 +84,7 @@ The weighted prediction for W5 was 26.5 packets. Its absolute error was 3.5 pack
 
 | Evaluation | Observed result |
 |---|---|
-| Ledger, analytics, OCR, agent, speech and storage tests | 18 tests passed, including simulated speech and storage providers |
+| Ledger, analytics, OCR, agent, speech and storage tests | 19 tests passed, including simulated speech and storage providers |
 | Forecast on the untouched deterministic sample | MAE 6.19 product units versus 8.29 for the prior-week baseline |
 | Gemini bill extraction | A synthetic supplier image produced three items, ₹1,080 total, ₹600 paid and ₹480 outstanding. This single example cannot measure general OCR accuracy. |
 | Chrome browser automation | Eight widths from 360 to 1920 pixels. Manual sale, reload, collection, inventory, reports, scan, duplicate rejection, faculty view and account flows exercised. |

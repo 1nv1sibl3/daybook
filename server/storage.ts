@@ -40,7 +40,13 @@ const privateBlobs: Store = {
 
 export const hosted =
   process.env.VERCEL === "1" || process.env.DAYBOOK_STORAGE === "blob";
-export const configured = () => !hosted || !!process.env.BLOB_READ_WRITE_TOKEN;
+// The Blob SDK obtains the short-lived OIDC token at request time.
+export function configured(env: NodeJS.ProcessEnv = process.env) {
+  return (
+    !hosted ||
+    !!(env.BLOB_STORE_ID?.trim() || env.BLOB_READ_WRITE_TOKEN?.trim())
+  );
+}
 
 type Mode = "read" | "create" | "update" | "ask";
 type Work<T> = (db: DatabaseSync) => T | Promise<T>;

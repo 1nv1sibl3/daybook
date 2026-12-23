@@ -133,7 +133,9 @@ AI|Set GEMINI_API_KEY on the server for AI chat and bill scanning. Manual entrie
 Voice|Speech unavailable. Check microphone access or type instead.|माइक जाँचें या टाइप करें।|माइक तपासा किंवा टाइप करा.
 Provider|Service unavailable. Try again or enter manually.|सेवा उपलब्ध नहीं। हाथ से दर्ज करें।|सेवा उपलब्ध नाही. स्वतः नोंद करा.
 Storage|Shop data is unavailable. Check the storage connection.|दुकान का डेटा उपलब्ध नहीं है।|दुकानची माहिती उपलब्ध नाही.
-Setup|Server setup is incomplete.|सर्वर सेटअप अधूरा है।|सर्व्हर सेटअप अपूर्ण आहे.
+Setup|Connect private Vercel Blob and set TEAM_ACCESS_CODE (16+ characters), then redeploy.|निजी Vercel Blob जोड़ें और TEAM_ACCESS_CODE (16+ अक्षर) सेट करके फिर डिप्लॉय करें।|खाजगी Vercel Blob जोडा आणि TEAM_ACCESS_CODE (16+ अक्षरे) सेट करून पुन्हा डिप्लॉय करा.
+Blob|Connect a private Vercel Blob store to this environment, then redeploy.|इस एनवायरनमेंट में निजी Vercel Blob जोड़कर फिर डिप्लॉय करें।|या वातावरणात खाजगी Vercel Blob जोडून पुन्हा डिप्लॉय करा.
+Teamcode|Set TEAM_ACCESS_CODE to at least 16 characters and redeploy.|TEAM_ACCESS_CODE कम से कम 16 अक्षरों का रखें और फिर डिप्लॉय करें।|TEAM_ACCESS_CODE किमान 16 अक्षरांचा ठेवा आणि पुन्हा डिप्लॉय करा.
 Offline|Connection lost. Your changes are unsaved.|कनेक्शन नहीं। बदलाव सहेजे नहीं गए।|जोडणी तुटली. बदल जतन झाले नाहीत.
 Invalid|Check all required fields and numbers.|जानकारी और अंक जाँचें।|माहिती आणि आकडे तपासा.
 Name|Enter a name|नाम भरें|नाव भरा
