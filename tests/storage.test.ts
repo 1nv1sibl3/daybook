@@ -2,7 +2,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Book } from "../server/book.ts";
 import { seed } from "../server/seed.ts";
-import { Conflict, withSnapshot, type Store } from "../server/storage.ts";
+import {
+  blobStore,
+  Conflict,
+  withSnapshot,
+  type Store,
+} from "../server/storage.ts";
 
 function fakeStore(): Store {
   const values = new Map<string, { bytes: Buffer; etag: string }>();
@@ -93,4 +98,47 @@ test("an AI draft is not replayed after a concurrent change", async () => {
     /Expired/,
   );
   assert.equal(attempts, 1);
+});
+
+test("Blob conditional writes use the object version from before the uncached download", async () => {
+  const calls: string[] = [];
+  const meta = {
+    etag: '"object"',
+    size: 3,
+    uploadedAt: new Date(),
+    contentType: "application/octet-stream",
+    contentDisposition: "",
+    cacheControl: "",
+    pathname: "shop",
+    url: "https://example.invalid/shop",
+    downloadUrl: "https://example.invalid/shop",
+  };
+  const store = blobStore({
+    async head() {
+      calls.push("head");
+      return meta;
+    },
+    async get(_, options) {
+      calls.push("get");
+      assert.equal(options.useCache, false);
+      assert.equal(options.access, "private");
+      return {
+        statusCode: 200,
+        stream: new Response("abc").body!,
+        headers: new Headers(),
+        blob: { ...meta, etag: 'W/"download"' },
+      };
+    },
+    async put(_, __, options) {
+      calls.push("put");
+      assert.equal(options.ifMatch, meta.etag);
+      assert.equal(options.allowOverwrite, true);
+      return meta;
+    },
+  });
+  const snapshot = await store.read("shop", true);
+  assert.equal(snapshot?.bytes.toString(), "abc");
+  await store.write("shop", Buffer.from("new"), snapshot?.etag);
+  await store.read("shop", false);
+  assert.deepEqual(calls, ["head", "get", "put", "get"]);
 });

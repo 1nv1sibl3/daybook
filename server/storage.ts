@@ -1,4 +1,10 @@
-import { BlobPreconditionFailedError, get, put } from "@vercel/blob";
+import {
+  BlobNotFoundError,
+  BlobPreconditionFailedError,
+  get,
+  head,
+  put,
+} from "@vercel/blob";
 import { mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -8,35 +14,58 @@ import { connect, open } from "./migrate.ts";
 
 type Snapshot = { etag: string; bytes: Buffer };
 export interface Store {
-  read: (path: string) => Promise<Snapshot | null>;
+  read: (path: string, forUpdate?: boolean) => Promise<Snapshot | null>;
   write: (path: string, bytes: Buffer, etag?: string) => Promise<void>;
 }
 export class Conflict extends Error {}
-const privateBlobs: Store = {
-  async read(path) {
-    const file = await get(path, { access: "private", useCache: false });
-    if (!file) return null;
-    if (file.statusCode !== 200 || !file.blob.etag) throw Error("Storage");
-    return {
-      etag: file.blob.etag,
-      bytes: Buffer.from(await new Response(file.stream).arrayBuffer()),
-    };
-  },
-  async write(path, bytes, etag) {
-    try {
-      await put(path, bytes, {
+export function blobStore(sdk = { get, head, put }): Store {
+  return {
+    async read(path, forUpdate) {
+      // The download can carry an HTTP representation ETag. Conditional PUT
+      // needs the object metadata ETag. Read it BEFORE uncached bytes so a
+      // concurrent change can only fail the PUT, never authorize stale bytes.
+      let version: string | undefined;
+      if (forUpdate) {
+        try {
+          version = (await sdk.head(path)).etag;
+        } catch (e) {
+          if (e instanceof BlobNotFoundError) return null;
+          throw e;
+        }
+        if (!version) throw Error("Storage");
+      }
+      const file = await sdk.get(path, {
         access: "private",
-        addRandomSuffix: false,
-        contentType: "application/octet-stream",
-        allowOverwrite: !!etag,
-        ...(etag ? { ifMatch: etag } : {}),
+        useCache: false,
+        headers: { "accept-encoding": "identity" },
       });
-    } catch (err) {
-      if (err instanceof BlobPreconditionFailedError) throw new Conflict();
-      throw err;
-    }
-  },
-};
+      if (!file) {
+        if (version) throw Error("Storage");
+        return null;
+      }
+      if (file.statusCode !== 200) throw Error("Storage");
+      return {
+        etag: version ?? file.blob.etag,
+        bytes: Buffer.from(await new Response(file.stream).arrayBuffer()),
+      };
+    },
+    async write(path, bytes, etag) {
+      try {
+        await sdk.put(path, bytes, {
+          access: "private",
+          addRandomSuffix: false,
+          contentType: "application/octet-stream",
+          allowOverwrite: !!etag,
+          ...(etag ? { ifMatch: etag } : {}),
+        });
+      } catch (err) {
+        if (err instanceof BlobPreconditionFailedError) throw new Conflict();
+        throw err;
+      }
+    },
+  };
+}
+const privateBlobs = blobStore();
 
 export const hosted =
   process.env.VERCEL === "1" || process.env.DAYBOOK_STORAGE === "blob";
@@ -62,9 +91,11 @@ export async function withSnapshot<T>(
   const namespace = process.env.VERCEL_ENV === "preview" ? "preview" : "main";
   const path = "daybook/v1/" + namespace + "/" + id + ".db.gz";
   for (let attempt = 0; attempt < 6; attempt++) {
-    const original = await store.read(path).catch(() => {
-      throw Error("Storage");
-    });
+    const original = await store
+      .read(path, mode === "update" || mode === "ask")
+      .catch(() => {
+        throw Error("Storage");
+      });
     if (original && mode === "create") throw Error("Duplicate");
     if (!original && mode !== "create" && id !== "accounts" && id !== "quota")
       throw Error("Storage");

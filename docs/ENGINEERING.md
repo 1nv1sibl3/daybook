@@ -21,7 +21,7 @@ flowchart TD
   L --> M[Daily aggregates and forecasts]
 ```
 
-React and Vite serve responsive screens. Express owns authentication, optional remote calls and writes. The app uses Node's built-in SQLite binding. The local server and Vercel function share the routes in `server/app.ts`. Local development uses SQLite files in `data/`. On Vercel, `server/storage.ts` reads private Blob snapshots, opens a temporary SQLite copy per request and checks the stored version before replacing a snapshot. A write conflict can retry ordinary operations. An AI request never retries automatically after a storage conflict. Pages reload a compressed shop snapshot after writes. This approach suits the sample size. Before scaling, page records and move large aggregations into indexed server queries.
+React and Vite serve responsive screens. Express owns authentication, optional remote calls and writes. The app uses Node's built-in SQLite binding. The local server and Vercel function share the routes in `server/app.ts`. Local development uses SQLite files in `data/`. On Vercel, `server/storage.ts` reads private Blob snapshots, opens a temporary SQLite copy per request and checks the stored version before replacing a snapshot. For an update, the server gets the object ETag from Blob metadata before downloading uncached bytes. It passes that ETag to the conditional upload. An intervening write invalidates the version. A write conflict can retry ordinary operations. An AI request never retries automatically after a storage conflict. Pages reload a compressed shop snapshot after writes. This approach suits the sample size. Before scaling, page records and move large aggregations into indexed server queries.
 
 ## Storage and invariants
 
